@@ -111,6 +111,8 @@ def search_docs(query: str) -> str:
         return f"Search error: {e}"
 
 
+tools = [calculator, get_weather, search_docs]
+
 if __name__ == "__main__":
     ingest_docs()
     print("--- Testing Tools ---")
