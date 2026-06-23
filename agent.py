@@ -1,27 +1,27 @@
 import os
 from dotenv import load_dotenv
 from langchain_groq import ChatGroq
-from langgraph.prebuilt import create_react_agent
+from langchain.agents import create_agent          # ← new import
 from langgraph.checkpoint.sqlite import SqliteSaver
-from tools import tools, ingest_docs
-
-import sqlite3
+from tools import calculator, get_weather, search_docs, ingest_docs
 
 load_dotenv()
 
 ingest_docs()
 
 llm = ChatGroq(
-    model="llama-3.1-8b-instant",
+    model="llama-3.3-70b-versatile",               # ← switched model
     api_key=os.getenv("GROQ_API_KEY"),
+    temperature=0,
 )
 
-conn = sqlite3.connect("memory.db", check_same_thread=False)
-memory = SqliteSaver(conn)
+memory = SqliteSaver.from_conn_string("memory.db")
 
-agent = create_react_agent(
+tool_list = [calculator, get_weather, search_docs]
+
+agent = create_agent(                              # ← new function name
     model=llm,
-    tools=tools,
+    tools=tool_list,
     checkpointer=memory,
 )
 
@@ -54,4 +54,3 @@ if __name__ == "__main__":
             continue
         response = chat(user_input, session_id=session)
         print(f"\nAssistant: {response}\n")
-        
