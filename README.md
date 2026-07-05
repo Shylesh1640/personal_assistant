@@ -7,7 +7,7 @@ A memory-enabled AI assistant with LangGraph, Groq, ChromaDB, LangSmith, FastAPI
 | Step | Status | Notes |
 |---|---|---|
 | 1 | ✅ Done | Tools: calculator, weather, doc search |
-| 2 | ⬜ Pending | Agent with persistent memory |
+| 2 | ✅ Done | Agent with persistent memory |
 | 3 | ⬜ Pending | LangSmith tracing |
 | 4 | ⬜ Pending | Guardrails |
 | 5 | ⬜ Pending | FastAPI backend with streaming |
