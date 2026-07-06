@@ -10,8 +10,8 @@ A memory-enabled AI assistant with LangGraph, Groq, ChromaDB, LangSmith, FastAPI
 | 2 | ✅ Done | Agent with persistent memory |
 | 3 | ✅ Done | LangSmith tracing |
 | 4 | ✅ Done | Guardrails |
-| 5 | ⬜ Pending | FastAPI backend with streaming |
-| 6 | ⬜ Pending | Streamlit UI |
+| 5 | ✅ Done | FastAPI backend with streaming |
+| 6 | ✅ Done | Streamlit UI |
 | 7 | ⬜ Pending | Docker |
 | 8 | ⬜ Pending | Deployment |
 
