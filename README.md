@@ -13,7 +13,7 @@ A memory-enabled AI assistant with LangGraph, Groq, ChromaDB, LangSmith, FastAPI
 | 5 | ✅ Done | FastAPI backend with streaming |
 | 6 | ✅ Done | Streamlit UI |
 | 7 | ✅ Done | Docker |
-| 8 | ⬜ Pending | Deployment |
+| 8 | ✅ Done | Deployment |
 
 ## Structure
 

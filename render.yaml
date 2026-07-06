@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: personal-assistant-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false
+      - key: LANGSMITH_API_KEY
+        sync: false
+      - key: LANGSMITH_PROJECT
+        value: personal-assistant
+      - key: LANGSMITH_TRACING
+        value: "true"
+      - key: OPENWEATHER_API_KEY
+        sync: false
+
+  - type: web
+    name: personal-assistant-ui
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run app.py --server.port $PORT --server.address 0.0.0.0
+    envVars:
+      - key: API_BASE_URL
+        fromService:
+          type: web
+          name: personal-assistant-api
+          property: host
