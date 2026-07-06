@@ -33,16 +33,25 @@ SYSTEM_PROMPT = (
 )
 
 
+def build_agent():
+    memory_ctx = SqliteSaver.from_conn_string("memory.db")
+    memory = memory_ctx.__enter__()
+    agent = create_agent(
+        model=llm,
+        tools=tool_list,
+        checkpointer=memory,
+    )
+    return agent, memory_ctx
+
+
 def chat(agent, message: str, session_id: str = "default") -> str:
     safe_input = validate_input(message)
-
     config = {
         "configurable": {"thread_id": session_id},
         "run_name": "personal-assistant-chat",
-        "tags": ["personal-assistant", "step-4-guardrails"],
+        "tags": ["personal-assistant", "step-5-fastapi"],
         "metadata": {"session_id": session_id},
     }
-
     result = agent.invoke(
         {
             "messages": [
@@ -52,42 +61,13 @@ def chat(agent, message: str, session_id: str = "default") -> str:
         },
         config=config,
     )
-
     raw_output = result["messages"][-1].content
     return validate_output(raw_output)
 
 
-if __name__ == "__main__":
-    tracing_on = os.getenv("LANGSMITH_TRACING", "true") == "true"
-    print("Personal AI Assistant - Step 4: Guardrails")
-    print(f"Tracing enabled: {tracing_on} | Project: {os.getenv('LANGSMITH_PROJECT')}")
-    print("Type 'exit' to quit | Type 'new' for a new session\n")
-
-    session = "session-1"
-
-    with SqliteSaver.from_conn_string("memory.db") as memory:
-        agent = create_agent(
-            model=llm,
-            tools=tool_list,
-            checkpointer=memory,
-        )
-
-        while True:
-            user_input = input("You: ").strip()
-            if not user_input:
-                continue
-            if user_input.lower() == "exit":
-                print("Goodbye!")
-                break
-            if user_input.lower() == "new":
-                import time
-                session = f"session-{int(time.time())}"
-                print(f"[New session started: {session}]\n")
-                continue
-
-            try:
-                response = chat(agent, user_input, session_id=session)
-            except ValueError as e:
-                response = f"Guardrail blocked input: {e}"
-
-            print(f"\nAssistant: {response}\n")
+def stream_chat(agent, message: str, session_id: str = "default"):
+    safe_input = validate_input(message)
+    response = chat(agent, safe_input, session_id=session_id)
+    words = response.split()
+    for word in words:
+        yield word + " "
