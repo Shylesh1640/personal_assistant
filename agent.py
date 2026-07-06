@@ -3,7 +3,6 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-# LangSmith tracing must be set BEFORE importing langchain/langgraph
 os.environ["LANGSMITH_TRACING"] = os.getenv("LANGSMITH_TRACING", "true")
 os.environ["LANGSMITH_API_KEY"] = os.getenv("LANGSMITH_API_KEY", "")
 os.environ["LANGSMITH_PROJECT"] = os.getenv("LANGSMITH_PROJECT", "personal-assistant")
@@ -15,6 +14,7 @@ from langchain_groq import ChatGroq
 from langchain.agents import create_agent
 from langgraph.checkpoint.sqlite import SqliteSaver
 from tools import calculator, get_weather, search_docs, ingest_docs
+from guardrails import validate_input, validate_output
 
 ingest_docs()
 
@@ -34,25 +34,32 @@ SYSTEM_PROMPT = (
 
 
 def chat(agent, message: str, session_id: str = "default") -> str:
+    safe_input = validate_input(message)
+
     config = {
         "configurable": {"thread_id": session_id},
         "run_name": "personal-assistant-chat",
-        "tags": ["personal-assistant", "step-3-tracing"],
+        "tags": ["personal-assistant", "step-4-guardrails"],
         "metadata": {"session_id": session_id},
     }
+
     result = agent.invoke(
-        {"messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {"role": "user", "content": message},
-        ]},
+        {
+            "messages": [
+                {"role": "system", "content": SYSTEM_PROMPT},
+                {"role": "user", "content": safe_input},
+            ]
+        },
         config=config,
     )
-    return result["messages"][-1].content
+
+    raw_output = result["messages"][-1].content
+    return validate_output(raw_output)
 
 
 if __name__ == "__main__":
     tracing_on = os.getenv("LANGSMITH_TRACING", "true") == "true"
-    print("Personal AI Assistant - Step 3: LangSmith Tracing")
+    print("Personal AI Assistant - Step 4: Guardrails")
     print(f"Tracing enabled: {tracing_on} | Project: {os.getenv('LANGSMITH_PROJECT')}")
     print("Type 'exit' to quit | Type 'new' for a new session\n")
 
@@ -78,5 +85,9 @@ if __name__ == "__main__":
                 print(f"[New session started: {session}]\n")
                 continue
 
-            response = chat(agent, user_input, session_id=session)
+            try:
+                response = chat(agent, user_input, session_id=session)
+            except ValueError as e:
+                response = f"Guardrail blocked input: {e}"
+
             print(f"\nAssistant: {response}\n")

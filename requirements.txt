@@ -2,9 +2,10 @@ langchain
 langchain-groq
 langchain-core
 langgraph
+langgraph-checkpoint-sqlite
 langsmith
 chromadb
 sentence-transformers
 python-dotenv
 requests
-langgraph-checkpoint-sqlite
+pydantic
